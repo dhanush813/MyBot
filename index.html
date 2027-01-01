@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Little faces</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#fbf3ea;transition:background .5s}
+body{--i:#3b2933;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:-apple-system,sans-serif}
+body.night{background:#000;--i:#e9dbe2}
+svg{width:100%;height:100%;display:block}
+svg *{transform-box:fill-box;transform-origin:center}
+#n{position:fixed;bottom:6px;width:100%;text-align:center;color:var(--i);font-size:12px;opacity:.45}
+.l{fill:none;stroke:var(--i);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.f{fill:var(--i)}
+.blink{animation:bl 3.6s infinite}@keyframes bl{0%,91%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.float{animation:fl 3s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-4px)}}
+.bounce{animation:bo .6s ease-in-out infinite}@keyframes bo{50%{transform:translateY(-10px)}}
+.shake{animation:sh .16s linear infinite}@keyframes sh{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.look{animation:lk 4s ease-in-out infinite}@keyframes lk{0%,25%,100%{transform:translateX(0)}35%,55%{transform:translateX(8px)}65%,85%{transform:translateX(-8px)}}
+.beat{animation:be .8s ease-in-out infinite}@keyframes be{50%{transform:scale(1.15)}}
+.spin{animation:sp 1.3s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.rise{animation:ri 2.2s ease-out infinite}@keyframes ri{from{opacity:1;transform:translateY(10px)}to{opacity:0;transform:translateY(-30px)}}
+.fall{animation:fa 1.3s ease-in infinite}@keyframes fa{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(30px)}}
+.flow{stroke-dasharray:12 6;animation:fw .5s linear infinite}@keyframes fw{to{stroke-dashoffset:-18}}
+.pop{animation:po .35s ease-out}@keyframes po{from{transform:scale(.85)}60%{transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){svg *{animation:none!important}}
+</style>
+</head>
+<body>
+<svg id="s" viewBox="0 0 200 220" role="img" aria-label="Animated face"><g id="f"></g></svg>
+<div id="n"></div>
+<script>
+const P=(d,c='l',x='')=>`<path class="${c}" d="${d}" ${x}/>`;
+const C=(x,y,r,a='class="f"')=>`<circle cx="${x}" cy="${y}" r="${r}" ${a}/>`;
+const heart=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><path class="${c}" d="M0 20C-36-3-19-32 0-12C19-32 36-3 0 20Z" fill="#ff5c8a"/></g>`;
+// eyes: x = centre, s = -1 left, 1 right
+const E={
+ shine:x=>`<g class="blink">${C(x,100,21,'fill="#3b2933" stroke="var(--i)" stroke-width="3"')}${C(x+7,92,8,'fill="#fff"')}${C(x-8,110,4,'fill="#fff"')}</g>`,
+ dot:x=>`<g class="blink">${C(x,102,9)}</g>`,
+ joy:x=>P(`M${x-18} 108Q${x} 82 ${x+18} 108`),
+ calm:x=>P(`M${x-18} 98Q${x} 118 ${x+18} 98`),
+ squeeze:(x,s)=>P(`M${x+14*s} 88L${x-12*s} 101L${x+14*s} 114`),
+ wink:(x,s)=>s<0?E.shine(x):E.squeeze(x,s),
+ line:x=>P(`M${x-18} 102h36`),
+ smug:x=>P(`M${x-19} 98h38`)+`<path class="f" d="M${x-11} 99a11 11 0 0 0 22 0z"/>`,
+ ring:x=>C(x,100,21,'class="l"')+`<g class="look">${C(x,100,5)}</g>`,
+ heart:x=>heart(x,100,.9,'beat'),
+ spiral:x=>P(`M${x} 100a4 4 0 0 1 8 0a8 8 0 0 1-16 0a12 12 0 0 1 24 0a16 16 0 0 1-32 0a20 20 0 0 1 40 0`,'l spin','style="stroke-width:3"'),
+ cross:x=>P(`M${x-11} 89l22 22M${x+11} 89l-22 22`),
+ tee:x=>P(`M${x-16} 94h32M${x} 94v22`),
+ star:x=>P(`M${x} 78l6 15 16 1-12 10 4 16-14-9-14 9 4-16-12-10 16-1z`,'beat','fill="#ffc94d"'),
+ shades:(x,s)=>`<rect class="f" x="${x-25}" y="86" width="50" height="28" rx="11"/>`+P(`M${x-13} 106l14-14`,'',`stroke="#fff" stroke-width="3" opacity=".6"`)+(s<0?P(`M${x+25} 93h26`):'')
+};
+const M={
+ smile:P('M88 142q12 13 24 0'),
+ cat:P('M82 142q9 12 18 0q9 12 18 0'),
+ open:P('M80 138h40q-2 30-20 30t-20-30z','l','style="fill:#ff7796"'),
+ oh:`<ellipse class="f beat" cx="100" cy="150" rx="9" ry="12"/>`,
+ frown:P('M86 154q14-18 28 0'),
+ flat:P('M88 148h24'),
+ tongue:P('M92 145v8a8 8 0 0 0 16 0v-8z','beat','fill="#ff7796"')+P('M82 143q18 8 36 0'),
+ wavy:P('M72 150l9-7 10 7 9-7 9 7 10-7 9 7'),
+ grin:`<rect x="72" y="136" width="56" height="26" rx="12" fill="#fff" stroke="var(--i)" stroke-width="5"/>`+P('M74 149h52M91 138v22M109 138v22','l','style="stroke-width:3"'),
+ drool:P('M80 140q20 24 40 0z','l')+P('M112 148q9 16 0 20q-9-4 0-20z','fall','fill="#7fd0ff"'),
+ kiss:P('M96 136q16 4 0 12q16 6 0 13'),
+ tri:P('M84 140h32l-16 22z','l','style="fill:#ff7796"'),
+ smirk:P('M84 147q18 11 34-7')
+};
+const both=d=>P(d);
+const B={
+ mad:both('M46 62l32 14M154 62l-32 14'),
+ sad:both('M46 74q16-2 28-14M154 74q-16-2-28-14'),
+ up:both('M48 68q14-14 28-6M152 68q-14-14-28-6')
+};
+const X={
+ blush:'<g fill="#ff8fab" opacity=".75"><ellipse cx="33" cy="134" rx="17" ry="9"/><ellipse cx="167" cy="134" rx="17" ry="9"/></g>',
+ tear:C(42,122,8,'class="fall" fill="#6cc8ff"')+C(158,122,8,'class="fall" fill="#6cc8ff" style="animation-delay:.6s"'),
+ river:P('M52 116q-10 14 0 28t0 30M148 116q10 14 0 28t0 30','flow','fill="none" stroke="#6cc8ff" stroke-width="10"'),
+ sweat:P('M172 58q14 22 0 26q-14-4 0-26z','fall','fill="#7fd0ff"'),
+ love:heart(166,62,.45,'rise')+heart(32,66,.35,'rise'),
+ ask:'<text class="f beat" x="152" y="55" font-size="38">?</text>',
+ shock:'<text class="f beat" x="158" y="55" font-size="38">!</text>',
+ zzz:'<text class="f rise" x="146" y="62" font-size="26">z</text><text class="f rise" x="168" y="44" font-size="17" style="animation-delay:.9s">z</text>',
+ spark:['M28 50','M172 46','M166 176'].map(p=>P(p+'q2 10 11 12q-9 2-11 12q-2-10-11-12q9-2 11-12z','beat','fill="#ffc94d"')).join(''),
+ vein:P('M164 44q8 8 0 16M188 44q-8 8 0 16M168 40q8 8 16 0M168 64q8-8 16 0','beat','fill="none" stroke="#ff4d5e" stroke-width="4"'),
+ gloom:P('M84 36v24M100 30v30M116 36v24','fall','stroke="#8b8fc7" stroke-width="4"'),
+ note:'<text class="f rise" x="158" y="70" font-size="34">♪</text>'
+};
+// name, eyes, mouth, brows, extras, motion
+const F=`Hello,shine,smile,,,float
+Happy,joy,open,,,bounce
+Giggle,squeeze,open,,tear,bounce
+Cheeky,wink,tongue,,,float
+Content,calm,cat,,,float
+Sparkly,star,open,,spark,bounce
+In love,heart,cat,,blush love,float
+Kiss,calm,kiss,,blush love,float
+Curious,dot,flat,up,ask,look
+Surprised,ring,oh,up,shock,
+Amazed,shine,open,up,spark,float
+Shy,calm,wavy,sad,blush,float
+Bashful,dot,cat,,blush,look
+Cool,shades,smirk,,,float
+Smug,smug,smirk,,,float
+Side eye,smug,flat,,,look
+Unimpressed,line,flat,,,
+Bored,smug,frown,,,look
+Sly,smug,tri,mad,,float
+Grumpy,dot,frown,mad,,shake
+Furious,ring,wavy,mad,vein,shake
+Pouty,shine,frown,mad,,float
+Sad,dot,frown,sad,,float
+Teary,shine,frown,sad,tear,float
+Crying,calm,frown,sad,river,shake
+Bawling,squeeze,oh,sad,river,shake
+Sobbing,tee,frown,,tear,float
+Nervous,ring,grin,sad,sweat,shake
+Awkward,joy,flat,sad,sweat,
+Worried,dot,wavy,sad,gloom,
+Gloomy,line,frown,,gloom,float
+Dizzy,spiral,wavy,,,float
+Knocked out,cross,flat,,,
+Silly,cross,tongue,,,bounce
+Grinning,joy,grin,,,bounce
+Hungry,shine,drool,,,float
+Yawning,calm,oh,up,,float
+Sleepy,calm,oh,,zzz,float
+Singing,joy,oh,,note,bounce
+Excited,squeeze,cat,,spark,bounce
+Yum,joy,tongue,,,float
+Proud,calm,smirk,up,spark,float`.split('\n').map(r=>r.split(','));
+const $=id=>document.getElementById(id);
+let i=0,idle,hold,start,moved,taps=[];
+function show(k,night){
+ i=k;const[n,e,m,b,x,a]=F[k];
+ const eyes=E[e](58,-1)+E[e](142,1);
+ const ex=x.split(' ');
+ $('f').innerHTML=`${ex.includes('blush')?X.blush:''}<g class="pop"><g class="${a}">${ex.filter(v=>v!=='blush').map(v=>X[v]||'').join('')}${B[b]||''}${eyes}${M[m]}</g></g>`;
+ $('n').textContent=n;document.body.classList.toggle('night',!!night);
+}
+const go=name=>show(F.findIndex(r=>r[0]===name));
+function rest(){clearTimeout(idle);idle=setTimeout(()=>show(F.findIndex(r=>r[0]==='Sleepy'),true),45000)}
+addEventListener('pointerdown',e=>{start=[e.clientX,e.clientY];moved=0;rest();hold=setTimeout(()=>{hold=0;go('Sleepy')},700)});
+addEventListener('pointermove',e=>{if(start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>25){moved=1;clearTimeout(hold)}});
+addEventListener('pointercancel',()=>{clearTimeout(hold);start=null});
+addEventListener('pointerup',()=>{
+ clearTimeout(hold);start=null;rest();motion();
+ if(moved)return go('In love');
+ if(!hold)return;
+ const t=Date.now();taps=taps.filter(v=>t-v<1500).concat(t);
+ if(taps.length>4){taps=[];return go('Grumpy')}
+ show((i+1)%F.length);
+});
+addEventListener('contextmenu',e=>e.preventDefault());
+let asked;
+function motion(){
+ if(asked||!window.DeviceMotionEvent)return;asked=1;
+ const on=()=>addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(a&&Math.hypot(a.x,a.y,a.z)>22){go('Dizzy');rest()}});
+ if(DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().then(r=>r==='granted'&&on()).catch(()=>{});else on();
+}
+show(0);rest();
+</script>
+</body>
+</html>
